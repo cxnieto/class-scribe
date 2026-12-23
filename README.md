@@ -34,7 +34,25 @@ Six annotated transcripts in `evals/`: two classes, two meetings and a stand-up 
 
 The first run on the tuned set found 19 of 27. I changed the rules until it found all of them, and the held-out set shows what that is worth: about half. The held-out class says "me traen resueltos los problemas" and "eso lo pregunto siempre", which no rule I wrote expects. That gap is why the model step exists.
 
-**With real models** (`evals/llm_eval.py` and `evals/asr_eval.py`, GitHub Actions): results pending. The audio test speaks every transcript with espeak-ng and transcribes it with faster-whisper before scoring. A synthetic voice is much cleaner than a classroom, so it shows that the pipeline survives recognition errors, not how it does in a noisy room.
+**With a real model** (`evals/llm_eval.py`, GitHub Actions on Ollama):
+
+| | Tuned set | Held out | Extra items (tuned / held out) |
+|---|---:|---:|---:|
+| Rules | 27 of 27 | 6 of 11 | 3 / 1 |
+| qwen2.5 7B alone | 5 of 27 | 4 of 11 | 6 / 3 |
+| Rules + qwen2.5 7B | 27 of 27 | **8 of 11** | 10 / 4 |
+| Rules + qwen2.5 1.5B | 27 of 27 | 7 of 11 | 7 / 2 |
+
+The model alone finds little: it points at few sentences. Added to the rules it finds 2 of the 5 held-out items they missed, at the cost of more items nobody asked for. Every one of them is a real sentence with its minute, so a wrong one costs a glance, not a made-up task.
+
+**From audio** (`evals/asr_eval.py`): every transcript is spoken with espeak-ng in one voice, transcribed with faster-whisper and then scored with the rules, matching items by their words.
+
+| Whisper model | Tuned set | Held out |
+|---|---:|---:|
+| base | 13 of 27 | 1 of 11 |
+| small | 19 of 27 | 4 of 11 |
+
+Speech recognition costs a third of the items even with a clean synthetic voice: it drops question marks, merges sentences and misspells names, and with one voice there are no speakers to own a task. Use `small` or larger, and give the tool the Zoom or Teams transcript when there is one.
 
 ## Limits
 
