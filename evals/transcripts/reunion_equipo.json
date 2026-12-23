@@ -1,0 +1,11 @@
+{"day": "2026-12-23", "expected": [
+ {"kind": "question", "contains": "bloquea el lanzamiento"},
+ {"kind": "decision", "contains": "decidimos dejar el reporte"},
+ {"kind": "task", "contains": "Luis va a terminar", "due": "2026-12-25", "owner": "Luis"},
+ {"kind": "task", "contains": "yo me encargo de escribir las pruebas", "owner": "Luis"},
+ {"kind": "task", "contains": "revisar el diseño", "due": "2026-12-24", "owner": "Carla"},
+ {"kind": "decision", "contains": "Acordamos que el lanzamiento"},
+ {"kind": "question", "contains": "servidor de staging"},
+ {"kind": "task", "contains": "hay que confirmarlo con infraestructura"},
+ {"kind": "task", "contains": "Lo confirmo yo hoy", "due": "2026-12-23", "owner": "Ana"}
+]}

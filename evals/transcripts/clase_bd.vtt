@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:05.000 --> 00:00:11.000
+<v Profesora>Buenos días a todos. Hoy vamos a terminar el tema de normalización
+
+00:00:11.000 --> 00:00:16.500
+<v Profesora>y empezar con índices. Antes de empezar, ¿todos pudieron instalar MySQL?
+
+00:00:17.000 --> 00:00:22.000
+<v Estudiante>Yo tuve problemas con el instalador en Windows, ¿lo puedo hacer con Docker?
+
+00:00:22.500 --> 00:00:29.000
+<v Profesora>Sí, Docker funciona igual. Bueno, recuerden que la primera forma normal exige valores atómicos.
+
+00:00:29.500 --> 00:00:37.000
+<v Profesora>Esto es importante porque en el parcial siempre pongo una tabla para normalizar.
+
+00:01:10.000 --> 00:01:18.000
+<v Profesora>La segunda forma normal elimina las dependencias parciales de la clave.
+
+00:02:40.000 --> 00:02:47.000
+<v Profesora>Ya entregaron el laboratorio dos, gracias, lo estoy corrigiendo.
+
+00:03:01.000 --> 00:03:09.000
+<v Profesora>Ahora vamos a ver índices. Un índice es una estructura que acelera las búsquedas
+
+00:03:09.000 --> 00:03:14.000
+<v Profesora>a cambio de más espacio y escrituras más lentas.
+
+00:05:20.000 --> 00:05:28.000
+<v Estudiante>¿Un índice sirve también cuando uso LIKE con el comodín al principio?
+
+00:05:28.500 --> 00:05:36.000
+<v Profesora>No, en ese caso no se puede usar el índice. Ojo con eso, que la gente se confunde mucho.
+
+00:07:02.000 --> 00:07:10.000
+<v Profesora>Para el jueves tienen que leer el capítulo siete del libro, el de transacciones.
+
+00:07:10.500 --> 00:07:18.000
+<v Profesora>Y el laboratorio tres lo suben a la plataforma antes del 15 de enero.
+
+00:07:18.500 --> 00:07:25.000
+<v Profesora>El parcial va a ser el lunes de la próxima semana, entra todo hasta índices.
+
+00:07:25.500 --> 00:07:31.000
+<v Profesora>Hoy no tienen que entregar nada. Si tienen dudas me escriben por el correo.

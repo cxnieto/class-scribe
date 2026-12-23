@@ -1,0 +1,9 @@
+{"day": "2026-12-23", "expected": [
+ {"kind": "important", "contains": "en el parcial siempre pongo"},
+ {"kind": "important", "contains": "Ojo con eso"},
+ {"kind": "task", "contains": "leer el capítulo siete", "due": "2026-12-24"},
+ {"kind": "task", "contains": "laboratorio tres", "due": "2027-01-15"},
+ {"kind": "evaluation", "contains": "El parcial va a ser", "due": "2026-12-28"},
+ {"kind": "question", "contains": "lo puedo hacer con Docker"},
+ {"kind": "question", "contains": "LIKE con el comodín"}
+]}

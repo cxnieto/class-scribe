@@ -1,0 +1,15 @@
+[0:04] Ana: Bueno, empecemos. El objetivo de hoy es cerrar el alcance del sprint.
+[0:15] Luis: Yo revisé el tablero y quedan cuatro historias abiertas.
+[0:40] Ana: ¿Cuál de ellas bloquea el lanzamiento?
+[0:52] Luis: La de pagos, porque falta probar con la pasarela en modo de prueba.
+[1:30] Ana: Entonces decidimos dejar el reporte de ventas para el próximo sprint.
+[2:05] Carla: Estoy de acuerdo, el cliente no lo necesita hasta febrero.
+[2:40] Ana: Luis va a terminar la integración de pagos antes del viernes.
+[3:10] Luis: Sí, y yo me encargo de escribir las pruebas de integración también.
+[3:45] Carla: Yo puedo revisar el diseño de la pantalla de confirmación mañana.
+[4:20] Ana: Perfecto. Acordamos que el lanzamiento es el 8 de enero.
+[4:55] Carla: ¿Alguien sabe si el servidor de staging ya tiene la base nueva?
+[5:10] Luis: Creo que sí, pero hay que confirmarlo con infraestructura.
+[5:40] Ana: Lo confirmo yo hoy por la tarde. La semana pasada se cayó dos veces.
+[6:15] Ana: No hay que preparar presentación para el cliente, solo la demo.
+[6:30] Ana: Gracias a todos, nos vemos el lunes.

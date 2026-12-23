@@ -1,0 +1,80 @@
+import json
+from datetime import date
+from pathlib import Path
+
+from class_scribe.cli import main
+from class_scribe.dates import find_dates
+from class_scribe.extract import extract
+from class_scribe.llm import merge
+from class_scribe.notes import ics
+from class_scribe.transcript import Line, load, sentences
+
+EVALS = Path(__file__).parents[1] / "evals" / "transcripts"
+DAY = date(2026, 12, 23)
+
+
+def test_dates_relative_to_the_class():
+    assert find_dates("Entreguen el viernes", DAY)[0][0] == date(2026, 12, 25)
+    assert find_dates("el examen es el lunes de la próxima semana", DAY)[0][0] == date(2026, 12, 28)
+    assert find_dates("en dos semanas presentan", DAY)[0][0] == date(2027, 1, 6)
+    assert find_dates("el 15 de enero es el parcial", DAY)[0][0] == date(2027, 1, 15)
+    assert find_dates("pasado mañana", DAY)[0][0] == date(2026, 12, 25)
+    assert find_dates("Send it by Friday", DAY)[0][0] == date(2026, 12, 25)
+
+
+def test_readers_keep_time_and_speaker():
+    vtt = load(EVALS / "clase_bd.vtt")
+    assert vtt[0].speaker == "Profesora" and vtt[0].stamp == "0:05"
+    srt = load(EVALS / "clase_programacion.srt")
+    assert srt[-1].start == 312.5
+    txt = load(EVALS / "reunion_equipo.txt")
+    assert next(t for t in txt if t.speaker == "Luis").start == 15
+
+
+def test_caption_pieces_become_sentences():
+    lines = sentences(
+        [Line(1, "Para el jueves tienen que leer"), Line(3, "el capítulo siete. Y el lab"), Line(5, "lo suben.")]
+    )
+    assert [s.text for s in lines] == ["Para el jueves tienen que leer el capítulo siete.", "Y el lab lo suben."]
+    assert lines[0].start == 1
+
+
+def test_tasks_exams_and_traps():
+    items = extract(load(EVALS / "clase_bd.vtt"), DAY)
+    kinds = {(i.kind, i.due) for i in items}
+    assert ("evaluation", date(2026, 12, 28)) in kinds and ("task", date(2027, 1, 15)) in kinds
+    texts = " ".join(i.text for i in items if i.kind == "task")
+    assert "no tienen que entregar" not in texts and "Ya entregaron" not in texts
+
+
+def test_owners():
+    items = extract(load(EVALS / "reunion_equipo.txt"), DAY)
+    owners = {i.owner for i in items if i.kind == "task"}
+    assert {"Luis", "Carla", "Ana"} <= owners
+
+
+def test_merge_keeps_one_per_sentence():
+    a = extract([Line(0, "Hay que leer el capítulo dos para el viernes.")], DAY)
+    b = extract([Line(0, "Hay que leer el capítulo dos para el viernes.")], DAY)
+    assert len(merge(a, b)) == 1
+
+
+def test_ics_has_the_deadlines():
+    cal = ics("BD", extract(load(EVALS / "clase_bd.vtt"), DAY))
+    assert cal.count("BEGIN:VEVENT") == 3 and "DTSTART;VALUE=DATE:20261228" in cal and cal.endswith("\r\n")
+
+
+def test_cli(tmp_path, capsys):
+    out, cal = tmp_path / "n.html", tmp_path / "d.ics"
+    assert main([str(EVALS / "clase_bd.vtt"), "--date", "2026-12-23", "-o", str(out), "--ics", str(cal)]) == 0
+    assert "Exámenes y entregas" in out.read_text(encoding="utf-8") and cal.exists()
+    assert main([str(EVALS / "reunion_equipo.txt"), "--date", "2026-12-23"]) == 0
+    assert "Decisiones" in capsys.readouterr().out
+    assert main([str(tmp_path / "missing.vtt")]) == 2
+
+
+def test_whisper_json(tmp_path):
+    p = tmp_path / "t.json"
+    p.write_text(json.dumps({"segments": [{"start": 4.0, "text": "Hay que entregar el informe el viernes."}]}))
+    (item,) = extract(load(p), DAY)
+    assert item.kind == "task" and item.due == date(2026, 12, 25) and item.stamp == "0:04"

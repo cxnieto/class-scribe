@@ -1,0 +1,35 @@
+1
+00:00:02,000 --> 00:00:08,000
+Hola, hoy vamos a hablar de recursión. Una función recursiva se llama a sí misma.
+
+2
+00:00:08,500 --> 00:00:15,000
+Siempre necesita un caso base, si no, se queda llamándose para siempre y se desborda la pila.
+
+3
+00:01:20,000 --> 00:01:27,000
+Esto viene en el examen, así que practíquenlo: el factorial y Fibonacci recursivos.
+
+4
+00:02:30,000 --> 00:02:38,000
+Pasemos a la complejidad. Fibonacci recursivo sin memoria es exponencial.
+
+5
+00:03:40,000 --> 00:03:47,000
+Si guardamos los resultados ya calculados, baja a lineal. Eso se llama memoización.
+
+6
+00:04:50,000 --> 00:04:58,000
+Les dejo de tarea tres ejercicios del documento, el cinco, el seis y el nueve.
+
+7
+00:04:58,500 --> 00:05:06,000
+Los entregan en dos semanas, en un solo archivo de Python con comentarios.
+
+8
+00:05:06,500 --> 00:05:12,000
+La presentación del proyecto final será el 20 de enero, en grupos de tres.
+
+9
+00:05:12,500 --> 00:05:18,000
+Y no olviden que el miércoles no hay clase porque es feriado.

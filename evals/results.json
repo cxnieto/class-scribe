@@ -1,0 +1,116 @@
+{
+ "tuned": {
+  "items_found": "27/27",
+  "extra_items": 3,
+  "dates_right": "10/10",
+  "owners_right": "6/6",
+  "per_transcript": {
+   "clase_bd": {
+    "expected": 7,
+    "found": 7,
+    "extra": [
+     "question: Antes de empezar, ¿todos pudieron instalar MySQL?",
+     "important: Bueno, recuerden que la primera forma normal exige valores atómicos."
+    ],
+    "misses": [],
+    "dates": [
+     3,
+     3
+    ],
+    "owners": [
+     0,
+     0
+    ]
+   },
+   "clase_programacion": {
+    "expected": 5,
+    "found": 5,
+    "extra": [
+     "task: Esto viene en el examen, así que practíquenlo: el factorial y Fibonacci recursivos."
+    ],
+    "misses": [],
+    "dates": [
+     2,
+     2
+    ],
+    "owners": [
+     0,
+     0
+    ]
+   },
+   "reunion_equipo": {
+    "expected": 9,
+    "found": 9,
+    "extra": [],
+    "misses": [],
+    "dates": [
+     3,
+     3
+    ],
+    "owners": [
+     4,
+     4
+    ]
+   },
+   "standup_en": {
+    "expected": 6,
+    "found": 6,
+    "extra": [],
+    "misses": [],
+    "dates": [
+     2,
+     2
+    ],
+    "owners": [
+     2,
+     2
+    ]
+   }
+  }
+ },
+ "held_out": {
+  "items_found": "6/11",
+  "extra_items": 1,
+  "dates_right": "3/3",
+  "owners_right": "0/1",
+  "per_transcript": {
+   "clase_fisica": {
+    "expected": 6,
+    "found": 4,
+    "extra": [
+     "task: ¿Y el informe del laboratorio pasado cuándo hay que entregarlo?"
+    ],
+    "misses": [
+     "important: Eso lo pregunto siempre",
+     "task: me traen resueltos los problemas"
+    ],
+    "dates": [
+     2,
+     2
+    ],
+    "owners": [
+     0,
+     0
+    ]
+   },
+   "reunion_cliente": {
+    "expected": 5,
+    "found": 2,
+    "extra": [],
+    "misses": [
+     "decision: arrancamos con el logo actual",
+     "task: necesito la cotización firmada",
+     "task: Se la mando mañana"
+    ],
+    "dates": [
+     1,
+     1
+    ],
+    "owners": [
+     0,
+     1
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+[0:10] Sofía: Gracias por conectarse. La idea es revisar la propuesta de la nueva tienda en línea.
+[0:45] Cliente: Lo primero es que necesitamos que acepte pagos con Yappy además de tarjeta.
+[1:20] Sofía: Eso es posible. Pedro, ¿cuánto tiempo crees que toma integrarlo?
+[1:35] Pedro: Unas dos semanas, más o menos, contando las pruebas.
+[2:10] Cliente: Perfecto. Otra cosa, el logo nuevo todavía no está listo.
+[2:30] Sofía: No se preocupe, podemos empezar con el actual y cambiarlo después.
+[3:05] Cliente: Me parece bien, entonces arrancamos con el logo actual.
+[3:40] Sofía: Pedro prepara un prototipo para el 7 de enero y se lo enviamos.
+[4:15] Cliente: Ah, y necesito la cotización firmada antes de fin de mes para el presupuesto.
+[4:40] Sofía: Se la mando mañana a primera hora.
+[5:00] Cliente: Excelente, quedamos así entonces.

@@ -1,0 +1,8 @@
+{"day": "2026-12-23", "expected": [
+ {"kind": "question", "contains": "look at the runner settings"},
+ {"kind": "task", "contains": "I can do that after this call", "owner": "Maya"},
+ {"kind": "task", "contains": "we need to update the API docs", "due": "2027-01-05"},
+ {"kind": "question", "contains": "drop support for the old endpoint"},
+ {"kind": "task", "contains": "I'll send the deprecation notice", "due": "2026-12-25", "owner": "Omar"},
+ {"kind": "important", "contains": "Keep in mind the office is closed"}
+]}

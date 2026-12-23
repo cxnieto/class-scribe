@@ -1,0 +1,55 @@
+name: llm
+
+# Real models: a local LLM through Ollama, and speech recognition on spoken transcripts.
+# Starts by hand or when the code they test changes.
+on:
+  workflow_dispatch:
+  push:
+    paths: [src/class_scribe/llm.py, src/class_scribe/transcribe.py, "evals/**", .github/workflows/llm.yml]
+
+jobs:
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        model: ["qwen2.5:1.5b", "qwen2.5:7b"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e .
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          ollama list || nohup ollama serve > /dev/null 2>&1 &
+          timeout 60 sh -c "until ollama list 2> /dev/null; do sleep 1; done"
+      - run: ollama pull "${{ matrix.model }}"
+      - run: |
+          set -o pipefail
+          python evals/llm_eval.py "${{ matrix.model }}" 2>&1 | tee out.txt
+      - if: always()
+        run: |
+          { echo '```'; grep -E "^RESULT" out.txt || tail -c 3000 out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        whisper: ["base", "small"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q espeak-ng
+      - run: pip install -e ".[audio]"
+      - run: |
+          set -o pipefail
+          python evals/asr_eval.py "${{ matrix.whisper }}" 2>&1 | tee out.txt
+      - if: always()
+        run: |
+          { echo '```'; grep -E "^RESULT" out.txt || tail -c 3000 out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
