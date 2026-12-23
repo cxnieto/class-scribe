@@ -9,7 +9,7 @@ description = "Turns the recording or transcript of a class or meeting into note
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = []
+dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 audio = ["faster-whisper>=1.0"]

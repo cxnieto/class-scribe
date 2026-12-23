@@ -78,3 +78,21 @@ def test_whisper_json(tmp_path):
     p.write_text(json.dumps({"segments": [{"start": 4.0, "text": "Hay que entregar el informe el viernes."}]}))
     (item,) = extract(load(p), DAY)
     assert item.kind == "task" and item.due == date(2026, 12, 25) and item.stamp == "0:04"
+
+
+def test_wav_without_ffmpeg(tmp_path, monkeypatch):
+    import wave
+
+    import numpy as np
+
+    from class_scribe import transcribe
+
+    p = tmp_path / "a.wav"
+    with wave.open(str(p), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(22050)
+        w.writeframes((np.sin(np.arange(22050) / 10) * 10000).astype(np.int16).tobytes())
+    monkeypatch.setattr(transcribe.shutil, "which", lambda _: None)
+    audio = transcribe.load_audio(str(p))
+    assert audio.dtype == np.float32 and abs(len(audio) - 16000) <= 1

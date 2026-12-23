@@ -49,11 +49,12 @@ def extract(
             f"[{start + i}] {(ln.speaker + ': ') if ln.speaker else ''}{ln.text}" for i, ln in enumerate(part)
         )
         for raw in _ask(PROMPT.format(lines=numbered), model, host):
-            try:
-                idx, kind = int(raw.get("id")), str(raw.get("kind", ""))
-            except (TypeError, ValueError):
+            digits = re.search(r"\d+", str(raw.get("id", "")))
+            kind = str(raw.get("kind", "")).strip().lower()
+            if not digits:
                 rejected += 1
                 continue
+            idx = int(digits.group())
             if kind not in KINDS or not start <= idx < start + len(part):
                 rejected += 1
                 continue
