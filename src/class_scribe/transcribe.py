@@ -35,12 +35,19 @@ def load_audio(path: str) -> np.ndarray:
     return audio.astype(np.float32)
 
 
-def transcribe(path: str, model: str = "small", language: str | None = None) -> list[Line]:
+def transcribe(path: str, model="small", language: str | None = None, device: str = "cpu") -> list[Line]:
+    """`model` is a name or a WhisperModel that is already loaded, so a program that has one does not load two."""
+    if not isinstance(model, str):
+        return _lines(model, path, language)
     try:
         from faster_whisper import WhisperModel
     except ImportError as e:
         raise RuntimeError("Audio needs faster-whisper: pip install 'class-scribe[audio]'") from e
-    whisper = WhisperModel(model, device="cpu", compute_type="int8")
+    whisper = WhisperModel(model, device=device, compute_type="int8" if device == "cpu" else "default")
+    return _lines(whisper, path, language)
+
+
+def _lines(whisper, path: str, language: str | None) -> list[Line]:
     segments, _ = whisper.transcribe(load_audio(path), language=language, vad_filter=True)
     return sentences([Line(s.start, s.text.strip()) for s in segments])
 

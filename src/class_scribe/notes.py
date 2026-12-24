@@ -1,5 +1,6 @@
 """Notes as Markdown, a self-contained HTML page, and an .ics file so deadlines land in the calendar."""
 
+import hashlib
 import html
 from datetime import UTC, date, datetime
 from importlib.resources import files
@@ -76,15 +77,20 @@ if(b&&p){{p.currentTime=+b.dataset.t;p.play();}}}});
 </script></body></html>"""
 
 
+def uid(title: str, it: Item) -> str:
+    """The same event always gets the same id, so importing the file again updates it and does not copy it."""
+    return hashlib.sha256(f"{title}|{it.start:.0f}|{it.text}".encode()).hexdigest()[:24]
+
+
 def ics(title: str, items: list[Item]) -> str:
     """All-day events for every item with a date. Works in Google Calendar, Outlook and Apple Calendar."""
     now = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     rows = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//class-scribe//ES", "CALSCALE:GREGORIAN"]
-    for n, it in enumerate(i for i in items if i.due and i.kind in ("task", "evaluation")):
+    for it in (i for i in items if i.due and i.kind in ("task", "evaluation")):
         text = it.text.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
         rows += [
             "BEGIN:VEVENT",
-            f"UID:{it.due:%Y%m%d}-{n}-{abs(hash(it.text)) % 10**8}@class-scribe",
+            f"UID:{uid(title, it)}@class-scribe",
             f"DTSTAMP:{now}",
             f"DTSTART;VALUE=DATE:{it.due:%Y%m%d}",
             f"SUMMARY:{text[:70]}",
