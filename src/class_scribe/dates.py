@@ -32,12 +32,23 @@ def _next_weekday(base: date, wd: int, skip_week: bool) -> date:
     return base + timedelta(days=ahead + (7 if skip_week else 0))
 
 
+def _coming(base: date, day: str, month: int, year: str | None) -> date | None:
+    """The date, or next year's if it already passed. None if the calendar has no such day."""
+    try:
+        d = date(int(year) if year else base.year, month, int(day))
+        return d if year or d >= base else date(base.year + 1, d.month, d.day)
+    except ValueError:
+        return None
+
+
 def find_dates(text: str, base: date) -> list[tuple[date, str]]:
     """Every date the sentence names, with the words that named it."""
     t = plain(text)
     found: list[tuple[int, date, str]] = []
 
     def add(m, d):
+        if d is None:
+            return
         found.append(
             (
                 m.start(),
@@ -47,15 +58,15 @@ def find_dates(text: str, base: date) -> list[tuple[date, str]]:
         )
 
     for m in re.finditer(rf"\b(\d{{1,2}}) de ({MONTH})(?: de (\d{{4}}))?", t):
-        y = int(m.group(3)) if m.group(3) else base.year
-        d = date(y, MONTHS[m.group(2)], int(m.group(1)))
-        add(m, d if m.group(3) or d >= base else date(y + 1, d.month, d.day))
+        add(m, _coming(base, m.group(1), MONTHS[m.group(2)], m.group(3)))
     for m in re.finditer(rf"\b({MONTH}) (\d{{1,2}})(?:st|nd|rd|th)?\b", t):
-        d = date(base.year, MONTHS[m.group(1)], int(m.group(2)))
-        add(m, d if d >= base else date(base.year + 1, d.month, d.day))
-    for m in re.finditer(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", t):
-        y = int(m.group(3)) if m.group(3) else base.year
-        add(m, date(y, int(m.group(2)), int(m.group(1))))
+        add(m, _coming(base, m.group(2), MONTHS[m.group(1)], None))
+    # "3/15" and "1/2 taza" are fractions. Without a year, a date needs a word before that announces it.
+    for m in re.finditer(
+        r"(\b(?:el|dia|del|al|es|hasta|fecha|on|by|is|due)\s+)?\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", t
+    ):
+        if m.group(1) or m.group(4):
+            add(m, _coming(base, m.group(2), int(m.group(3)), m.group(4)))
     for m in re.finditer(r"\b(pasado manana|day after tomorrow)\b", t):
         add(m, base + timedelta(days=2))
     for m in re.finditer(r"(?<!pasado )\b(manana|tomorrow)\b(?! por la| en la)", t):

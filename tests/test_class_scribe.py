@@ -1,4 +1,8 @@
 import json
+import os
+import subprocess
+import sys
+import wave
 from datetime import date
 from pathlib import Path
 
@@ -7,6 +11,7 @@ from class_scribe.dates import find_dates
 from class_scribe.extract import extract
 from class_scribe.llm import merge
 from class_scribe.notes import ics
+from class_scribe.transcribe import transcribe
 from class_scribe.transcript import Line, load, sentences
 
 EVALS = Path(__file__).parents[1] / "evals" / "transcripts"
@@ -96,3 +101,37 @@ def test_wav_without_ffmpeg(tmp_path, monkeypatch):
     monkeypatch.setattr(transcribe.shutil, "which", lambda _: None)
     audio = transcribe.load_audio(str(p))
     assert audio.dtype == np.float32 and abs(len(audio) - 16000) <= 1
+
+
+def test_impossible_dates_and_fractions_are_not_dates():
+    day = date(2026, 12, 23)
+    for text in ("entreguen el 31 de noviembre", "usen 3/15 de la muestra", "agreguen 1/2 taza", "el 15/13"):
+        assert find_dates(text, day) == [], text
+    assert find_dates("entreguen el 15/1", day)[0][0] == date(2027, 1, 15)
+    assert find_dates("el 29 de febrero", date(2028, 3, 1)) == []
+
+
+def test_calendar_ids_do_not_change_between_runs():
+    code = (
+        "from datetime import date; from class_scribe.extract import Item; from class_scribe.notes import ics;"
+        "print([r for r in ics('BD', [Item('task', 'x', 5, '0:05', due=date(2027, 1, 8))]).split() if 'UID' in r])"
+    )
+    runs = {
+        subprocess.run(
+            [sys.executable, "-c", code], env=os.environ | {"PYTHONHASHSEED": seed}, capture_output=True, text=True
+        ).stdout
+        for seed in ("1", "2")
+    }
+    assert len(runs) == 1 and "UID" in runs.pop()
+
+
+def test_a_loaded_model_is_reused(tmp_path):
+    class Loaded:
+        def transcribe(self, audio, language, vad_filter):
+            return [type("S", (), {"start": 0.0, "text": "Hola a todos."})()], None
+
+    path = tmp_path / "a.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setparams((1, 2, 16000, 0, "NONE", ""))
+        w.writeframes(b"\0\0" * 1600)
+    assert transcribe(str(path), Loaded())[0].text == "Hola a todos."
