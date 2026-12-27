@@ -10,6 +10,11 @@ from .transcript import load
 AUDIO = {".mp3", ".m4a", ".wav", ".ogg", ".opus", ".flac", ".mp4", ".mkv", ".webm", ".mov"}
 
 
+def _tick(done: float) -> None:
+    if sys.stderr.isatty():
+        print(f"\r{done:4.0%}", end="\r", file=sys.stderr, flush=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="class-scribe", description="Notes, tasks and dates from a class or meeting.")
     p.add_argument("input", help="recording (.mp3, .m4a, .mp4...) or transcript (.vtt, .srt, .txt, .json)")
@@ -28,12 +33,16 @@ def main(argv: list[str] | None = None) -> int:
     if src.suffix.lower() in AUDIO:
         from .transcribe import to_vtt, transcribe
 
+        keep = src.with_suffix(".partial.jsonl")
+        if keep.exists():
+            print("going on from where the last transcription was cut", file=sys.stderr)
         try:
-            lines = transcribe(str(src), a.whisper, a.language)
+            lines = transcribe(str(src), a.whisper, a.language, keep=keep, tick=_tick)
         except RuntimeError as e:
             print(f"error: {e}", file=sys.stderr)
             return 2
         src.with_suffix(".vtt").write_text(to_vtt(lines), encoding="utf-8")
+        keep.unlink(missing_ok=True)
         print(f"transcript → {src.with_suffix('.vtt')}", file=sys.stderr)
     else:
         lines = load(src)

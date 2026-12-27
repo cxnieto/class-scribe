@@ -14,7 +14,7 @@ Reads recordings (`.mp3`, `.m4a`, `.wav`, `.mp4`, `.webm`...), transcripts from 
 
 ## How it works
 
-1. **Transcribe** (recordings only) with faster-whisper on the CPU. The transcript is saved next to the file as `.vtt`.
+1. **Transcribe** (recordings only) with faster-whisper on the CPU. The transcript is saved next to the file as `.vtt`. Each piece is kept as soon as it is ready, so if the computer goes off in the middle of a long class, the same command goes on from there.
 2. **Sentences.** Caption lines cut sentences in pieces. They are joined back, keeping the minute each sentence started and who said it.
 3. **Dates** are resolved against the day of the class: "el viernes", "el lunes de la próxima semana", "en dos semanas", "pasado mañana", "15 de enero", "by Friday".
 4. **Rules** find tasks ("tienen que", "les dejo de tarea", "lo suben antes del..."), commitments ("yo me encargo", "Luis va a..."), exams with a date, decisions, warnings ("esto viene en el examen", "ojo con eso") and questions. They skip what is not a task: "no tienen que entregar nada", "ya entregaron", plans for the class itself ("hoy vamos a terminar...").

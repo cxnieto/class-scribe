@@ -5,6 +5,9 @@ import sys
 import wave
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
 
 from class_scribe.cli import main
 from class_scribe.dates import find_dates
@@ -128,10 +131,49 @@ def test_calendar_ids_do_not_change_between_runs():
 def test_a_loaded_model_is_reused(tmp_path):
     class Loaded:
         def transcribe(self, audio, language, vad_filter):
-            return [type("S", (), {"start": 0.0, "text": "Hola a todos."})()], None
+            return [type("S", (), {"start": 0.0, "end": 1.0, "text": "Hola a todos."})()], None
 
     path = tmp_path / "a.wav"
     with wave.open(str(path), "wb") as w:
         w.setparams((1, 2, 16000, 0, "NONE", ""))
         w.writeframes(b"\0\0" * 1600)
     assert transcribe(str(path), Loaded())[0].text == "Hola a todos."
+
+
+def test_a_transcription_that_was_cut_goes_on(tmp_path):
+    path, keep = tmp_path / "a.wav", tmp_path / "a.partial.jsonl"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(bytes(2 * 16000 * 10))
+    asked = []
+
+    class Whisper:
+        def __init__(self, dies_after=None):
+            self.dies_after = dies_after
+
+        def transcribe(self, audio, language, vad_filter):
+            asked.append(len(audio) / 16000)
+
+            def pieces():
+                for k in range(int(len(audio) / 16000 / 2)):
+                    if k == self.dies_after:
+                        raise KeyboardInterrupt
+                    second = 10 - len(audio) / 16000 + k * 2
+                    yield SimpleNamespace(start=k * 2.0, end=k * 2.0 + 2, text=f" Frase {second:.0f}.")
+
+            return pieces(), None
+
+    whole = transcribe(str(path), Whisper())
+    with pytest.raises(KeyboardInterrupt):
+        transcribe(str(path), Whisper(dies_after=3), keep=keep)
+    # The computer went off while it wrote a line.
+    with keep.open("a", encoding="utf-8") as f:
+        f.write('{"start": 6.0, "en')
+    seen = []
+    assert transcribe(str(path), Whisper(), keep=keep, tick=seen.append) == whole
+    assert asked == [10, 10, 4] and seen == [0.8, 1.0]
+    # With another language what was kept is no use.
+    transcribe(str(path), Whisper(), language="es", keep=keep)
+    assert asked[-1] == 10
