@@ -112,6 +112,11 @@ def extract(lines: list[Line], day: date) -> list[Item]:
     return items
 
 
+GREETING = re.compile(
+    r"^(hola|buen[oa]s (dias|tardes|noches)|buenas|bienvenid|hello|hi|good (morning|afternoon|evening)|welcome)\b"
+)
+
+
 def topics(lines: list[Line], gap: float = 120.0) -> list[tuple[float, str]]:
     """Where the talk moves on: a long silence or a phrase like 'ahora vamos a' or 'next topic'."""
     cues = (
@@ -123,10 +128,13 @@ def topics(lines: list[Line], gap: float = 120.0) -> list[tuple[float, str]]:
         "next topic",
         "moving on",
     )
-    out, last = [], None
+    out, last, waiting = [], None, False
     for line in lines:
         t = plain(line.text)
-        if last is None or line.start - last > gap or any(c in t for c in cues):
-            out.append((line.start, line.text[:90]))
+        waiting |= last is None or line.start - last > gap or any(c in t for c in cues)
         last = line.start
+        # A greeting or a question does not say what the talk is about: the next sentence does.
+        if waiting and not GREETING.match(t) and not line.text.rstrip().endswith("?"):
+            out.append((line.start, line.text if len(line.text) <= 90 else line.text[:89].rsplit(" ", 1)[0] + "…"))
+            waiting = False
     return out
