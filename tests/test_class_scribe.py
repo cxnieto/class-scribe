@@ -14,7 +14,7 @@ from class_scribe.dates import find_dates
 from class_scribe.extract import extract
 from class_scribe.llm import merge
 from class_scribe.notes import ics
-from class_scribe.transcribe import transcribe
+from class_scribe.transcribe import _kept, transcribe
 from class_scribe.transcript import Line, load, sentences
 
 EVALS = Path(__file__).parents[1] / "evals" / "transcripts"
@@ -177,3 +177,16 @@ def test_a_transcription_that_was_cut_goes_on(tmp_path):
     # With another language what was kept is no use.
     transcribe(str(path), Whisper(), language="es", keep=keep)
     assert asked[-1] == 10
+
+
+def test_a_cut_at_any_byte_loses_at_most_the_last_line(tmp_path):
+    about, keep = {"size": 1}, tmp_path / "k"
+    pieces = [{"start": k, "end": k + 1, "text": "Mañana, señal número"} for k in range(3)]
+    whole = "".join(json.dumps(x, ensure_ascii=False) + "\n" for x in [about, *pieces]).encode()
+    last = whole[:-1].rfind(b"\n") + 1
+    for cut in range(last, len(whole) + 1):
+        keep.write_bytes(whole[:cut])
+        kept = _kept(keep, about)
+        assert kept[:2] == pieces[:2] and len(kept) >= 2
+        # What comes next starts on its own line.
+        assert keep.read_bytes().endswith(b"\n") and _kept(keep, about) == kept

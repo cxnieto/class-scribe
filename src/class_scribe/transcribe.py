@@ -85,7 +85,10 @@ def _lines(whisper, path: str, language: str | None, keep: Path | None, name: st
 
 def _kept(keep: Path, about: dict) -> list[dict]:
     try:
-        first, *rest = keep.read_text(encoding="utf-8").splitlines()
+        # The power can go off in the middle of a letter such as "ñ", so the end may not be valid text.
+        text = keep.read_bytes().decode("utf-8", "replace")
+        first, *rest = text.split("\n")
+        whole = rest and not rest.pop()
         if json.loads(first) != about:
             return []
     except (OSError, ValueError):
@@ -97,7 +100,7 @@ def _kept(keep: Path, about: dict) -> list[dict]:
             out.append(json.loads(line))
         except ValueError:
             break
-    if len(out) < len(rest):
+    if len(out) < len(rest) or not whole:
         lines = [about, *out]
         keep.write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in lines), encoding="utf-8")
     return out
