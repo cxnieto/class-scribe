@@ -30,8 +30,12 @@ def _ask(prompt: str, model: str, host: str) -> list[dict]:
     ).encode()  # fmt: skip
     req = urllib.request.Request(f"{host}/api/generate", body, {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
-        data = json.loads(json.loads(r.read())["response"])
-    return data.get("items", []) if isinstance(data, dict) else []
+        reply = re.sub(r"^.*</think>", "", json.loads(r.read())["response"], flags=re.DOTALL)
+    try:
+        items = json.loads(reply).get("items")
+    except (ValueError, AttributeError):  # cut by num_predict, or not an object: the rules still have their items
+        return []
+    return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else []
 
 
 def extract(

@@ -83,7 +83,9 @@ def page(title: str, day: date, items: list[Item], topics: list[tuple[float, str
     ahead = sorted(
         (i for i in items if i.due and i.due >= day and i.kind in ("evaluation", "task")), key=lambda i: i.due
     )
-    first = f'<p class="next">Lo primero que vence<b>{day_label(ahead[0].due)}</b>{html.escape(ahead[0].text)}</p>'
+    first = "".join(
+        f'<p class="next">Lo primero que vence<b>{day_label(i.due)}</b>{html.escape(i.text)}</p>' for i in ahead[:1]
+    )
     line = (
         f'<div class="line"><div class="track">{"".join(marks)}</div>'
         f'<div class="ends"><span>0:00</span><span>Cada marca es algo que se dijo. Tócala para verlo.</span>'
@@ -93,7 +95,7 @@ def page(title: str, day: date, items: list[Item], topics: list[tuple[float, str
     return f"""<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body><main><h1>{html.escape(title)}</h1>
-<p class="dim">{day:%d/%m/%Y}, {count}</p>{first if ahead else ""}{line if marks else ""}
+<p class="dim">{day:%d/%m/%Y}, {count}</p>{first}{line if marks else ""}
 {f'<audio id="player" controls src="{html.escape(media)}"></audio>' if media else ""}
 {"" if items else '<p class="dim">No se encontraron tareas, fechas ni decisiones.</p>'}{"".join(sections)}
 <footer>Antes de fiarte de una fecha, escucha ese minuto de la grabación.</footer></main>
@@ -109,20 +111,36 @@ def uid(title: str, it: Item) -> str:
     return hashlib.sha256(f"{title}|{it.start:.0f}|{it.text}".encode()).hexdigest()[:24]
 
 
+def _escape(text: str) -> str:
+    for a, b in (("\\", "\\\\"), (",", "\\,"), (";", "\\;"), ("\r", ""), ("\n", "\\n")):
+        text = text.replace(a, b)
+    return text
+
+
+def _fold(line: str) -> str:
+    """RFC 5545: no line has more than 75 bytes. The rest goes on in another one that starts with a space."""
+    parts, now = [], b""
+    for raw in (c.encode() for c in line):
+        if len(now) + len(raw) > (74 if parts else 75):
+            parts.append(now)
+            now = b""
+        now += raw
+    return "\r\n ".join(p.decode() for p in [*parts, now])
+
+
 def ics(title: str, items: list[Item]) -> str:
     """All-day events for every item with a date. Works in Google Calendar, Outlook and Apple Calendar."""
     now = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     rows = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//class-scribe//ES", "CALSCALE:GREGORIAN"]
     for it in (i for i in items if i.due and i.kind in ("task", "evaluation")):
-        text = it.text.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
         rows += [
             "BEGIN:VEVENT",
             f"UID:{uid(title, it)}@class-scribe",
             f"DTSTAMP:{now}",
             f"DTSTART;VALUE=DATE:{it.due:%Y%m%d}",
-            f"SUMMARY:{text[:70]}",
-            f"DESCRIPTION:{title} · minuto {it.stamp}\\n{text}",
+            f"SUMMARY:{_escape(it.text[:70])}",
+            f"DESCRIPTION:{_escape(f'{title} · minuto {it.stamp}' + chr(10) + it.text)}",
             "END:VEVENT",
         ]
     rows.append("END:VCALENDAR")
-    return "\r\n".join(rows) + "\r\n"
+    return "\r\n".join(map(_fold, rows)) + "\r\n"

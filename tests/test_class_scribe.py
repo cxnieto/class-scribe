@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import subprocess
@@ -9,11 +10,12 @@ from types import SimpleNamespace
 
 import pytest
 
+from class_scribe import llm
 from class_scribe.cli import main
 from class_scribe.dates import find_dates
-from class_scribe.extract import extract
+from class_scribe.extract import Item, extract
 from class_scribe.llm import merge
-from class_scribe.notes import ics
+from class_scribe.notes import ics, page
 from class_scribe.transcribe import _kept, transcribe
 from class_scribe.transcript import Line, load, sentences
 
@@ -190,3 +192,30 @@ def test_a_cut_at_any_byte_loses_at_most_the_last_line(tmp_path):
         assert kept[:2] == pieces[:2] and len(kept) >= 2
         # What comes next starts on its own line.
         assert keep.read_bytes().endswith(b"\n") and _kept(keep, about) == kept
+
+
+def test_a_class_without_deadlines_still_has_a_page():
+    assert "No se encontraron" in page("BD", DAY, [], [])
+    assert "Usen índices" in page("BD", DAY, [Item("important", "Usen índices", 5, "0:05")], [])
+
+
+def test_the_calendar_follows_the_standard():
+    text = "Entregar el informe; con portada, índice y bibliografía\nen la plataforma antes de la medianoche"
+    cal = ics("Física, II", [Item("task", text, 5, "0:05", due=date(2027, 1, 8))])
+    assert all(len(line.encode()) <= 75 for line in cal.split("\r\n")) and "\n" not in cal.replace("\r\n", "")
+    whole = cal.replace("\r\n ", "")
+    assert "DESCRIPTION:Física\\, II · minuto 0:05\\nEntregar el informe\\; con portada\\, índice" in whole
+
+
+@pytest.mark.parametrize(
+    ("reply", "found"),
+    [
+        ('<think>{"items": []}</think>{"items": [{"id": 0, "kind": "important"}, "x"]}', 1),
+        ('{"items": [{"id": 0, "ki', 0),
+        ("[1]", 0),
+        ('{"items": 3}', 0),
+    ],
+)
+def test_a_strange_reply_does_not_lose_the_class(monkeypatch, reply, found):
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: io.BytesIO(json.dumps({"response": reply}).encode()))
+    assert len(llm.extract([Line(0, "Prof", "Esto va en el examen")], DAY)[0]) == found
